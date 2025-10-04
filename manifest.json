@@ -1,0 +1,23 @@
+{
+  "name": "sound_control",
+  "description": "音でwebを操作する",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*/*"],
+      "css": [
+        "css/content_script.css"
+      ],
+      "js": [
+        "js/jquery-3.7.1.js",
+        "js/content_script.js"
+      ],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ]
+}

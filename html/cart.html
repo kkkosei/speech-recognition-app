@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>VoiceShop - カート</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="index.html">← 買い物を続ける</a>
+    <span class="navbar-text text-white ms-auto">カート</span>
+  </div>
+</nav>
+
+<div class="container my-4">
+  <h2 class="mb-3">ショッピングカート</h2>
+  <div class="table-responsive">
+    <table class="table align-middle" id="cart-table">
+      <thead><tr><th>商品</th><th>価格</th><th style="width:120px">数量</th><th>小計</th><th></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th colspan="3" class="text-end">合計:</th><th id="grand-total">¥0</th><th></th></tr></tfoot>
+    </table>
+  </div>
+  <button class="btn btn-success" id="checkout-btn">購入</button>
+</div>
+
+<!-- ===== Product JSON (same as main) ===== -->
+<script type="application/json" id="products-data">[
+  {
+    "id": 1,
+    "name": "スマートウォッチ",
+    "price": 5980,
+    "category": "appliance",
+    "image": "../images/smartwatch.png"
+  },
+  {
+    "id": 2,
+    "name": "ヘッドフォン",
+    "price": 12800,
+    "category": "appliance",
+    "image": "../images/headphone.png"
+  },
+  {
+    "id": 3,
+    "name": "フーディーパーカー",
+    "price": 3200,
+    "category": "fashion",
+    "image": "../images/hoodie.png"
+  },
+  {
+    "id": 4,
+    "name": "軽量スニーカー",
+    "price": 7500,
+    "category": "fashion",
+    "image": "../images/sneakers.png"
+  },
+  {
+    "id": 5,
+    "name": "コーヒー豆",
+    "price": 1480,
+    "category": "food",
+    "image": "../images/coffee.png"
+  },
+  {
+    "id": 6,
+    "name": "ハチミツ",
+    "price": 980,
+    "category": "food",
+    "image": "../images/honey.png"
+  },
+  {
+    "id": 7,
+    "name": "ブロックセット",
+    "price": 2600,
+    "category": "toy",
+    "image": "../images/blocks.png"
+  },
+  {
+    "id": 8,
+    "name": "ラジコンカー",
+    "price": 4400,
+    "category": "toy",
+    "image": "../images/rccar.png"
+  }
+]</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const products = JSON.parse(document.getElementById('products-data').textContent);
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const tbody = document.querySelector('#cart-table tbody');
+  const grandTotalCell = document.getElementById('grand-total');
+
+  function renderCart() {
+    tbody.innerHTML = '';
+    let grand = 0;
+    cart.forEach(item => {
+      const prod = products.find(p => p.id === item.id);
+      if (!prod) return;
+      const subtotal = prod.price * item.qty;
+      grand += subtotal;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><img src="${prod.image}" class="me-2" />${prod.name}</td>
+        <td>¥${prod.price.toLocaleString()}</td>
+        <td><input type="number" min="1" value="${item.qty}" class="form-control qty-input" data-id="${item.id}"></td>
+        <td>¥${subtotal.toLocaleString()}</td>
+        <td><button class="btn btn-sm btn-outline-danger remove-btn" data-id="${item.id}"><i class="bi bi-trash"></i></button></td>`;
+      tbody.appendChild(tr);
+    });
+    grandTotalCell.textContent = `¥${grand.toLocaleString()}`;
+    attachRowEvents();
+  }
+
+  function attachRowEvents() {
+    document.querySelectorAll('.qty-input').forEach(inp => inp.onchange = e => {
+      const id = parseInt(inp.dataset.id, 10);
+      const item = cart.find(i => i.id === id);
+      item.qty = Math.max(1, parseInt(inp.value, 10));
+      saveAndRender();
+    });
+    document.querySelectorAll('.remove-btn').forEach(btn => btn.onclick = () => {
+      const id = parseInt(btn.dataset.id, 10);
+      cart = cart.filter(i => i.id !== id);
+      saveAndRender();
+    });
+  }
+
+  function saveAndRender() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  document.getElementById('checkout-btn').addEventListener('click', () => {
+    alert('デモのため決済処理は実装されていません。');
+  });
+
+  renderCart();
+</script>
+</body>
+</html>
